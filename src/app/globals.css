@@ -1,0 +1,213 @@
+@import "tailwindcss";
+
+:root {
+  --background: #05070d;
+  --surface: #0b111f;
+  --surface-hover: #101a2c;
+  --border: rgba(148, 163, 184, 0.14);
+  --border-strong: rgba(148, 163, 184, 0.28);
+  --foreground: #f4f6fa;
+  --muted: #94a3b8;
+  --muted-2: #64748b;
+  --accent: #22d3ee;
+  --accent-strong: #38bdf8;
+  --accent-blue: #3b82f6;
+  --ease-signature: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-hover: var(--surface-hover);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-muted-2: var(--muted-2);
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-blue: var(--accent-blue);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    color-scheme: dark;
+  }
+}
+
+* {
+  border-color: var(--border);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+}
+
+::selection {
+  background: color-mix(in srgb, var(--accent) 30%, transparent);
+  color: var(--foreground);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+.bg-grid {
+  background-image:
+    linear-gradient(to right, rgba(148, 163, 184, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.08) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black 40%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black 40%, transparent 100%);
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  /* SMIL (animateMotion) ignores the CSS animation-duration override above. */
+  .graph-pulse {
+    display: none;
+  }
+}
+
+@keyframes pulse-soft {
+  0%,
+  100% {
+    opacity: 0.5;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+
+@keyframes dash {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes float-slow {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+.animate-pulse-soft {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pulse-soft 3.2s ease-in-out infinite;
+}
+
+.animate-float-slow {
+  animation: float-slow 7s ease-in-out infinite;
+}
+
+.animate-dash {
+  stroke-dasharray: 6 6;
+  stroke-dashoffset: 1000;
+  animation: dash 40s linear infinite;
+}
+
+/* Hero graph: node proximity brighten (pure CSS, no pointer-driven React state) */
+.node-dot {
+  r: 6px;
+  transition:
+    r 300ms var(--ease-signature),
+    filter 300ms var(--ease-signature);
+}
+
+.node-group:hover .node-dot,
+.node-group:focus-visible .node-dot {
+  r: 9px;
+  filter: brightness(1.5);
+}
+
+.graph-pulse {
+  filter: drop-shadow(0 0 3px var(--accent));
+}
+
+/* Inert fallback for engines that don't yet suppress interaction/paint on [inert] */
+[inert] {
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Selected Work cards: pointer-following spotlight + restrained tilt */
+.spotlight-card {
+  --spot-x: 50%;
+  --spot-y: 50%;
+  transition:
+    transform 400ms var(--ease-signature),
+    border-color 400ms var(--ease-signature);
+  transform: perspective(800px) rotateX(0deg) rotateY(0deg) translateY(0);
+}
+
+.spotlight-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    280px circle at var(--spot-x) var(--spot-y),
+    color-mix(in srgb, var(--accent) 14%, transparent),
+    transparent 70%
+  );
+  opacity: 0;
+  transition: opacity 200ms var(--ease-signature);
+  pointer-events: none;
+}
+
+.spotlight-card:hover {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border-strong));
+  transform: perspective(800px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg))
+    translateY(-3px);
+}
+
+.spotlight-card:hover::before {
+  opacity: 1;
+}
+
+@media print {
+  * {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+    transition: none !important;
+    filter: none !important;
+  }
+
+  .bg-grid,
+  [aria-hidden="true"] {
+    display: none !important;
+  }
+}
